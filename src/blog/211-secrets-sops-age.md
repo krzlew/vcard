@@ -217,8 +217,8 @@ git config core.hooksPath .githooks
 
 Trying to commit a plain `secrets.sops.yaml` now fails with `NOT ENCRYPTED: secrets.sops.yaml`, and the same file after `sops encrypt -i` goes through. The check is deliberately simple. It will not notice a plain value mixed into an otherwise encrypted file, but it catches the most likely mistake, forgetting to encrypt.
 
-Hooks live on each person's machine and `--no-verify` skips them, so run the same script in CI as well. The hook is the fast feedback and CI is the safety net.
+Hooks live on each person's machine and `--no-verify` skips them, so run the same script in CI as well. The hook is the fast feedback and CI is the safety net. A stricter version that also catches files encrypted for the wrong recipients is in [part 2](/blog/sops-age-guardrails/).
 
 ## WRAPPING UP
 
-Good secret management is mostly about making the safe path the easy one. With SOPS and age, the encrypted file is the normal file, and a hook reminds you when you forget.
+Good secret management is mostly about making the safe path the easy one. With SOPS and age, the encrypted file is the normal file, and a hook reminds you when you forget. [Part 2](/blog/sops-age-guardrails/) covers the guardrails in more depth, plus Terraform and a Makefile that wraps it all.
