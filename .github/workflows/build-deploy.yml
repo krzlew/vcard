@@ -53,3 +53,37 @@ jobs:
           curl -fsS -X POST https://api.indexnow.org/indexnow \
             -H "Content-Type: application/json" \
             -d "{\"host\":\"htsh.pl\",\"key\":\"62611073cbc6e41a8a8bf05eac0b32b6\",\"keyLocation\":\"https://htsh.pl/62611073cbc6e41a8a8bf05eac0b32b6.txt\",\"urlList\":$urlList}"
+
+  # Sync only the blog posts changed by this push. New ones arrive on dev.to as
+  # drafts; existing ones are overwritten without changing their publish state.
+  devto:
+    needs: build-push
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Find changed posts
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          posts=$(git diff --name-only --diff-filter=AMR "$BEFORE" "$GITHUB_SHA" -- 'src/blog/*.md' \
+            | sed -nE 's#^src/blog/([0-9]+)-.*\.md$#\1#p' | paste -sd, -)
+          echo "posts=$posts" >> "$GITHUB_OUTPUT"
+          echo "changed posts: ${posts:-none}"
+
+      - uses: actions/setup-node@v7
+        if: steps.changed.outputs.posts != ''
+        with:
+          node-version: 24
+
+      - name: Sync to dev.to
+        if: steps.changed.outputs.posts != ''
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+          POSTS: ${{ steps.changed.outputs.posts }}
+        run: |
+          npm ci --ignore-scripts
+          node scripts/devto.mjs --push --update --only "$POSTS"

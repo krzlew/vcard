@@ -102,7 +102,7 @@ The Ansible task is idempotent - it checks `ca.json` for an existing ACME provis
       - add
       - acme
       - --type=ACME
-      - --ca-config={{ stepca_config }}
+      - --ca-config={% raw %}{{ stepca_config }}{% endraw %}
       - --challenge=http-01
       - --x509-min-dur=5m
       - --x509-default-dur=24h
