@@ -42,6 +42,37 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const absolute = (path) => site.url + path;
 
+// dev.to shows every newline as a line break; the site joins them. Join
+// hard-wrapped lines so both render the same. Called on text outside code fences.
+function unwrap(lines) {
+  const alone = /^\s*(#{1,6}\s|\||<|([-*_=])(\s*\2){2,}\s*$)/; // heading, table, HTML, rule
+  const item = /^\s*([-*+]|\d+[.)])\s/;
+  const interrupts = /^\s*([-*+]|1[.)])\s/; // only these start a list mid-paragraph
+  const quote = /^\s*>\s?/;
+  const out = [];
+  let open = false; // can the previous line take a continuation?
+  let inList = false;
+  for (const line of lines) {
+    const prev = out[out.length - 1];
+    const blank = !line.trim();
+    const quoted = quote.test(line);
+    const starts =
+      alone.test(line) || interrupts.test(line) || (inList && item.test(line)) ||
+      (quoted && (!quote.test(prev ?? "") || item.test(line.replace(quote, ""))));
+    const indentedCode = !open && !inList && /^( {4}|\t)/.test(line);
+    if (open && !blank && !starts) {
+      out[out.length - 1] = `${prev.trimEnd()} ${line.replace(quote, "").trim()}`;
+    } else {
+      out.push(line);
+    }
+    if (item.test(line)) inList = true;
+    else if (!blank && !/^\s/.test(line) && !open) inList = false;
+    // two trailing spaces or a backslash mean the author wanted the break
+    open = !blank && !alone.test(line) && !indentedCode && !/( {2}|\\)$/.test(line) && !/^\s*>\s*$/.test(line);
+  }
+  return out;
+}
+
 function convert(body) {
   // {% raw %} only exists for Eleventy; dev.to would print it inside code blocks.
   let text = body
@@ -55,7 +86,7 @@ function convert(body) {
   const flush = () => {
     if (!prose.length) return;
     out.push(
-      prose
+      unwrap(prose)
         .join("\n")
         // image galleries: keep each <img> as a plain Markdown image
         .replace(/<div class="project-shots">([\s\S]*?)<\/div>/g, (_, inner) =>
