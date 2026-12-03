@@ -1,0 +1,15 @@
+{%- if pagination.pages.length > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {%- if pagination.previousPageHref %}
+  <a class="pager-link" href="{{ pagination.previousPageHref }}" rel="prev">&lt;&lt; NEWER</a>
+  {%- else %}
+  <span class="pager-link pager-off">&lt;&lt; NEWER</span>
+  {%- endif %}
+  <span class="pager-pos">PAGE {{ pagination.pageNumber + 1 }}/{{ pagination.pages.length }}</span>
+  {%- if pagination.nextPageHref %}
+  <a class="pager-link" href="{{ pagination.nextPageHref }}" rel="next">OLDER &gt;&gt;</a>
+  {%- else %}
+  <span class="pager-link pager-off">OLDER &gt;&gt;</span>
+  {%- endif %}
+</nav>
+{%- endif %}

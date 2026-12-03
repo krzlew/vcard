@@ -11,4 +11,9 @@ eleventyExcludeFromCollections: true
   </url>
 {%- endif %}
 {%- endfor %}
+{%- for url in collections.pagerUrls %}
+  <url>
+    <loc>{{ site.url }}{{ url }}</loc>
+  </url>
+{%- endfor %}
 </urlset>

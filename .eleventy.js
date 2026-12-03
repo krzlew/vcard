@@ -6,6 +6,8 @@ function fileHash(path) {
   return crypto.createHash("md5").update(fs.readFileSync(path)).digest("hex").slice(0, 8);
 }
 
+const PAGE_SIZE = 10; // keep in sync with `size` in blog.njk, tidbits.njk, projects.njk
+
 module.exports = function (eleventyConfig) {
   eleventyConfig.addPlugin(pluginRss);
 
@@ -42,10 +44,22 @@ module.exports = function (eleventyConfig) {
     collectionApi.getFilteredByGlob("src/tidbits/*.md").sort((a, b) => a.data.number - b.data.number)
   );
 
+  // Eleventy lists only page 1 of a paginated index in collections.all, so the
+  // sitemap gets the extra /<section>/page/N/ URLs from here.
+  eleventyConfig.addCollection("pagerUrls", (collectionApi) => {
+    const sections = { posts: "/blog/", projects: "/projects/", tidbits: "/tidbits/" };
+    const urls = [];
+    for (const [name, base] of Object.entries(sections)) {
+      const pages = Math.ceil(collectionApi.getFilteredByGlob(`src/${base === "/blog/" ? "blog" : name}/*.md`).length / PAGE_SIZE);
+      for (let n = 2; n <= pages; n++) urls.push(`${base}page/${n}/`);
+    }
+    return urls;
+  });
+
   eleventyConfig.addCollection("numbered", (collectionApi) => {
     const fromPages = collectionApi
       .getAll()
-      .filter((item) => /^P?\d+$/i.test(item.data.pageNumber || ""))
+      .filter((item) => /^P?\d+$/i.test(item.data.pageNumber || "") && !/\/page\/\d+\/$/.test(item.url))
       .map((item) => ({
         number: String(item.data.pageNumber).replace(/^P/i, ""),
         url: item.url,

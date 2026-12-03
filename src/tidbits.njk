@@ -2,9 +2,17 @@
 layout: layouts/base.njk
 pageNumber: P500
 extensionText: TIDBITS INDEX
-permalink: /tidbits/
 title: Tidbits
 summary: Research, notes, observations, snippets, etc...
+pagination:
+  data: collections.tidbits
+  size: 10
+  reverse: true
+  alias: items
+permalink: "/tidbits/{% if pagination.pageNumber > 0 %}page/{{ pagination.pageNumber + 1 }}/{% endif %}"
+eleventyComputed:
+  subpage: "{{ pagination.pageNumber + 1 }}"
+  subpageTotal: "{{ pagination.pages.length }}"
 ---
 <section class="content content-full">
   <div class="post-index">
@@ -12,7 +20,7 @@ summary: Research, notes, observations, snippets, etc...
       <span>RESEARCH, NOTES, OBSERVATIONS, SNIPPETS</span>
     </p>
 
-    {% for item in collections.tidbits | reverse %}
+    {% for item in items %}
     <article class="entry-row">
       <div class="entry-head">
         <span class="entry-number">{{ item.data.number }}</span>
@@ -29,4 +37,5 @@ summary: Research, notes, observations, snippets, etc...
     </article>
     {% endfor %}
   </div>
+  {% include "pager.njk" %}
 </section>

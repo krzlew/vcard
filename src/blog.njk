@@ -2,9 +2,17 @@
 layout: layouts/base.njk
 pageNumber: P200
 extensionText: BLOG INDEX
-permalink: /blog/
 title: Blog
 summary: Notes on DevOps, self-hosting, and homelab projects from Krzysztof Lewczuk.
+pagination:
+  data: collections.posts
+  size: 10
+  reverse: true
+  alias: posts
+permalink: "/blog/{% if pagination.pageNumber > 0 %}page/{{ pagination.pageNumber + 1 }}/{% endif %}"
+eleventyComputed:
+  subpage: "{{ pagination.pageNumber + 1 }}"
+  subpageTotal: "{{ pagination.pages.length }}"
 ---
 <section class="content content-full">
   <div class="post-index">
@@ -13,7 +21,7 @@ summary: Notes on DevOps, self-hosting, and homelab projects from Krzysztof Lewc
       <span class="feed-links"><a class="feed-link" href="/feed.xml">RSS</a> / <a class="feed-link" href="/atom.xml">ATOM</a></span>
     </p>
 
-    {% for post in collections.posts | reverse %}
+    {% for post in posts %}
     <article class="entry-row">
       <div class="entry-head">
         <span class="entry-number">{{ post.data.number }}</span>
@@ -30,4 +38,5 @@ summary: Notes on DevOps, self-hosting, and homelab projects from Krzysztof Lewc
     </article>
     {% endfor %}
   </div>
+  {% include "pager.njk" %}
 </section>
