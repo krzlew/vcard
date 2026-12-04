@@ -56,8 +56,10 @@ jobs:
 
   # Sync only the blog posts changed by this push. New ones arrive on dev.to as
   # drafts; existing ones are overwritten without changing their publish state.
+  # Put [no devto] in the head commit message to deploy without syncing.
   devto:
     needs: build-push
+    if: ${{ !contains(github.event.head_commit.message, '[no devto]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

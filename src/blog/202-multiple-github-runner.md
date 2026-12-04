@@ -103,9 +103,9 @@ docker run -d --restart always --name github-runner-org \
 ```
 
 - `APP_LOGIN` is the org slug or user login the App is installed under
-- `UNSET_CONFIG_VARS="true"` purges the private key and generated
-  tokens from the container's environment after the runner boots,
-  so workflow jobs can't read them
+- `UNSET_CONFIG_VARS="true"` removes the private key and generated tokens from the runner's environment after it boots
+
+**Security note (added 4 December 2026, after a reader comment):** this does not protect the key from jobs in the setup above. With the Docker socket mounted, any job controls the host's Docker daemon, and `docker inspect` shows the variables the container was started with. The compose version below does not share the socket, but `privileged: true` is still close to root on the host. Use either only for private repos where you trust everyone who can edit a workflow.
 
 ### Running several replicas
 
@@ -149,3 +149,12 @@ services:
 `replicas: 6` with `RANDOM_RUNNER_SUFFIX` gives six independent
 runners registered under distinct names, all pulling jobs from the
 same org queue.
+
+## THINGS THAT BITE LATER
+
+Added 4 December 2026, from reader comments.
+
+- **Updates:** with `DISABLE_AUTO_UPDATE`, GitHub stops sending jobs to a runner that is more than 30 days behind a new release. Update the image on a schedule, for example weekly with `docker compose pull && docker compose up -d`.
+- **Public repos:** the default runner group does not serve them. Keep it that way, because a pull request from a fork can run any code on your runner.
+- **Disk:** `restart: always` brings back the same container and volume, so images and build cache pile up. Watch the disk and prune regularly.
+- **Restarts:** recreating containers can kill a running job, and `stop_grace_period: 2m` is shorter than many jobs. Update when the queue is empty.
