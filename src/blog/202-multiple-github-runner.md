@@ -105,7 +105,7 @@ docker run -d --restart always --name github-runner-org \
 - `APP_LOGIN` is the org slug or user login the App is installed under
 - `UNSET_CONFIG_VARS="true"` removes the private key and generated tokens from the runner's environment after it boots
 
-**Security note (added 4 December 2026, after a reader comment):** this does not protect the key from jobs in the setup above. With the Docker socket mounted, any job controls the host's Docker daemon, and `docker inspect` shows the variables the container was started with. The compose version below does not share the socket, but `privileged: true` is still close to root on the host. Use either only for private repos where you trust everyone who can edit a workflow.
+**Security note (added 4 December 2026, after a reader comment):** this does not protect the key from jobs in the setup above. With the Docker socket mounted, any job controls the host's Docker daemon, and `docker inspect` shows the variables the container was started with. The compose version below does not share the socket, but `privileged: true` is still close to root on the host. It does not hide the key either: jobs run as root by default in this image, and a root job can read the container's original environment, private key included, from `/proc/1/environ`. Give the App as few permissions as you can, and use either only for private repos where you trust everyone who can edit a workflow.
 
 ### Running several replicas
 
@@ -129,6 +129,7 @@ services:
         hard: 524288
     environment:
       EPHEMERAL: "1"
+      START_DOCKER_SERVICE: "true"   # run a dockerd inside each runner
       DISABLE_AUTO_UPDATE: "true"
       RUNNER_SCOPE: org
       ORG_NAME: your-organization
@@ -154,7 +155,7 @@ same org queue.
 
 Added 4 December 2026, from reader comments.
 
-- **Updates:** with `DISABLE_AUTO_UPDATE`, GitHub stops sending jobs to a runner that is more than 30 days behind a new release. Update the image on a schedule, for example weekly with `docker compose pull && docker compose up -d`.
-- **Public repos:** the default runner group does not serve them. Keep it that way, because a pull request from a fork can run any code on your runner.
-- **Disk:** `restart: always` brings back the same container and volume, so images and build cache pile up. Watch the disk and prune regularly.
+- **Updates:** the example sets `DISABLE_AUTO_UPDATE` because it is based on my setup, where I manage updates myself. If you copy it, you take on that job too: GitHub stops assigning jobs to a runner that is not updated within [63 days](https://docs.github.com/en/actions/reference/runners/self-hosted-runners) of a new release. Update the image on a schedule, for example weekly with `docker compose pull && docker compose up -d`.
+- **Public repos:** by default only private repositories can use a runner group. Keep it that way, because a pull request from a fork can run any code on your runner.
+- **Disk:** `restart: always` brings back the same container and volume, so images and build cache pile up. Prune each replica periodically, for example from cron in the compose folder: `docker compose ps -q runner | xargs -I{} docker exec {} docker system prune -af --filter until=72h`. It leaves volumes alone and goes by creation date, not last use, so run it when the runners are idle.
 - **Restarts:** recreating containers can kill a running job, and `stop_grace_period: 2m` is shorter than many jobs. Update when the queue is empty.
