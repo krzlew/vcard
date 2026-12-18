@@ -91,9 +91,21 @@ macOS stops at OpenGL 4.1, which is too old for Direct3D 11, so the WoWSilicon r
 
 The Vulkan test used `WINE_D3D_CONFIG=renderer=vulkan` with WoWSilicon's MoltenVK: the interface draws, most of the scene doesn't. DXVK pauses for 2-3 seconds whenever it compiles a new shader, less on later starts thanks to its cache. DXMT never gets past the point where Rebuffed opens `rebuffed.mpq`.
 
-So Whitemane's CrossOver advice holds up, it just isn't free. D3DMetal is the only setup that runs Direct3D 11 correctly. At the login screen it looks the same as WoWSilicon's OpenGL. Whether it's faster in the open world, where [others running MoP on Wine's OpenGL](https://github.com/Groganj89/mop-5.4.8-apple-silicon) report artefacts and lower frame rates at higher settings, I'll know once Stormstout opens.
+### FRAME RATE
 
-To run it in CrossOver:
+Wine prints its frame rate with `WINEDEBUG=fps` (in CrossOver, `CX_DEBUGMSG=+fps`), and D3DMetal shows Apple's Metal HUD with `MTL_HUD_ENABLED=1`. I measured the login screen at 1920x1080 windowed, graphics quality 4, with `SET gxVSync "0"` and `SET maxFPS "999"` in `Config.wtf`, so nothing caps the result:
+
+| Setup | API | Login screen FPS |
+|---|---|---|
+| WoWSilicon Wine, OpenGL | D3D9 | ~585 |
+| CrossOver, OpenGL | D3D9 | ~630 |
+| CrossOver, D3DMetal | D3D11 | ~140 |
+
+With the client on D3D9, CrossOver uses the same Wine OpenGL renderer as WoWSilicon, and they're within 10% of each other. D3DMetal only takes over for Direct3D 11, and there the login screen runs about 4x slower. Either D3DMetal costs more per frame, or MoP's D3D11 renderer simply draws more. This test can't tell which.
+
+So Whitemane's CrossOver advice works, but it doesn't buy speed: the free WoWSilicon route is as fast as CrossOver on D3D9 and faster than D3DMetal on D3D11. D3DMetal's advantage is that it runs the client's full Direct3D 11 renderer correctly. Whether that matters in the open world, where [others running MoP on Wine's OpenGL](https://github.com/Groganj89/mop-5.4.8-apple-silicon) report artefacts and lower frame rates at higher settings, I'll know once Stormstout opens.
+
+If you want to try D3DMetal in CrossOver:
 
 1. Create a bottle with the Windows 10 64-bit template.
 2. In the bottle's settings, set Graphics to D3DMetal.
