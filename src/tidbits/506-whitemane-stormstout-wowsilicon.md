@@ -109,7 +109,7 @@ If you want to try D3DMetal in CrossOver:
 
 1. Create a bottle with the Windows 10 64-bit template.
 2. In the bottle's settings, set Graphics to D3DMetal.
-3. Use "Run Command" on `~/Library/Games/Whitemane/whitemane-18414/Wow-64-rebuffed.exe`. The game stays in its folder.
+3. Use "Run Command" with the full path in quotes, `"/Users/YOUR_USERNAME/Library/Games/Whitemane/whitemane-18414/Wow-64-rebuffed.exe"`. It doesn't understand `~/`. The game stays in its folder.
 4. If you used the WoWSilicon route first, the client saved `SET gxApi "D3D9"` in `WTF/Config.wtf`. Change it to `"D3D11"` while the game is closed.
 
 ## TROUBLESHOOTING
