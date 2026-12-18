@@ -10,7 +10,9 @@ permalink: /tidbits/whitemane-stormstout-wowsilicon/
 ---
 Whitemane's new Stormstout server runs Mists of Pandaria 5.4.8, and the launcher's "Playing on macOS" dialog sums up their Mac support in two steps: set up "a Windows compatibility environment, such as CrossOver", then run `Wow-64-rebuffed.exe` in it. CrossOver is a paid app. This tidbit gets the same client running with the free [WoWSilicon](https://wowsilicon.github.io/) instead, then compares it with every graphics option CrossOver offers.
 
+<div class="project-shots half">
 <picture><source srcset="/images/tidbits/stormstout/macos-dialog.webp" type="image/webp"><img src="/images/tidbits/stormstout/macos-dialog.png" alt="Whitemane launcher dialog Playing on macOS: set up a Windows compatibility environment such as CrossOver, then run Wow-64-rebuffed.exe from the game folder" loading="lazy"></picture>
+</div>
 
 If you play Frostmourne (WotLK), that setup is different and lives in [its own tidbit](/tidbits/whitemane-frostmourne-wowsilicon/).
 
