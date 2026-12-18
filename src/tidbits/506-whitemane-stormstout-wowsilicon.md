@@ -55,26 +55,30 @@ Open it once so it creates its Wine prefix in `~/WoWSilicon`. You don't need to 
 ### 3. Launch the game
 
 ```bash
+WINE=/Applications/WoWSilicon.app/Contents/Resources/Wine
 cd "$HOME/Library/Games/Whitemane/whitemane-18414"
-WINEPREFIX="$HOME/WoWSilicon" \
-  /Applications/WoWSilicon.app/Contents/Resources/Wine/bin/wine Wow-64-rebuffed.exe
+DYLD_FALLBACK_LIBRARY_PATH="$WINE/lib/external" WINEPREFIX="$HOME/WoWSilicon" \
+  "$WINE/bin/wine" Wow-64-rebuffed.exe
 ```
+
+`DYLD_FALLBACK_LIBRARY_PATH` points Wine at the GnuTLS and FreeType libraries WoWSilicon ships. Its Play button sets this for you. Without it, Wine prints "Failed to load libgnutls" and "cannot find the FreeType font library", and anything in the game that needs HTTPS quietly fails.
 
 The login screen comes up with Rebuffed loaded. To check that Rebuffed really loads, start it with DLL logging and look for `rebuffed.dll`:
 
 ```bash
-WINEPREFIX="$HOME/WoWSilicon" WINEDEBUG=+loaddll \
-  /Applications/WoWSilicon.app/Contents/Resources/Wine/bin/wine Wow-64-rebuffed.exe 2>&1 \
-  | grep -i rebuffed
+DYLD_FALLBACK_LIBRARY_PATH="$WINE/lib/external" WINEPREFIX="$HOME/WoWSilicon" WINEDEBUG=+loaddll \
+  "$WINE/bin/wine" Wow-64-rebuffed.exe 2>&1 | grep -i rebuffed
 ```
 
 ## TROUBLESHOOTING
 
-- **Battle.net Error #104 at login** - the client reached Whitemane's server, and the server rejected the account or password. The setup works. Before Stormstout opens, this is most likely what every login gets.
+- **"You must log in with a Battle.net account username" message** - the MoP client only accepts an email address as the account name. A plain username is refused by the client itself, before it even connects.
+- **Battle.net Error #104 at login** - with an email address, the client reaches Whitemane's server, and the server doesn't know the account. `Logs/connection.log` in the game folder shows it as `LOGIN_UNKNOWN_ACCOUNT`, after a successful connection to port 3724. The setup works. Before Stormstout opens, this is most likely what every login gets.
 - **Nothing starts from WoWSilicon's Play button** - expected, see above. Launch from the terminal.
-- **A `d3d9.dll` appeared in the game folder** - that's WoWSilicon's "D3D9 Patch" from a profile you tried. It's a 32-bit DLL the 64-bit client ignores, but press "Unpatch" in that profile (or delete the file) so it doesn't confuse the Whitemane launcher's repair.
+- **Extra files appeared in the game folder** - trying a WoWSilicon profile on this folder leaves its 32-bit tools behind: `d3d9.dll` from the "Non-WoW game" profile, and `mods/`, `libDllLdr.dll`, `dlls.txt`, `dxvk.conf`, `mtld3d.conf` and `DivxDecoder.dll.bak` from the WotLK one. The 64-bit client ignores them. Delete them and the profile, so the folder matches what the Whitemane launcher installed.
+- **Anything else** - the client writes its own logs to `Logs/` in the game folder. `connection.log` shows each login step, and `gx.log` shows which graphics API it picked.
 
 ## NOTES
 
-- Graphics run through Wine's built-in OpenGL renderer, not Metal, because WoWSilicon's Metal renderer is 32-bit only. The login screen is fine. In-game performance is still to be tested.
+- Graphics run through Wine's built-in OpenGL renderer, not Metal, because WoWSilicon's Metal renderer is 32-bit only. The client finds no DirectX 11 there and falls back to DirectX 9 on its own, so there's no need to set `gxApi` in `Config.wtf`. The login screen is fine. In-game performance is still to be tested.
 - The `~/WoWSilicon` prefix is shared with any other WoWSilicon profile, such as Frostmourne. That's fine, but don't run both games at once.
