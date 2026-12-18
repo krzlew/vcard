@@ -52,9 +52,22 @@ xattr -cr "/Applications/WoWSilicon.app"
 
 Open it once so it creates its Wine prefix in `~/WoWSilicon`. You don't need a profile for Stormstout.
 
-### 3. Make a launcher
+### 3. Test it from the terminal
 
-Save this as `Stormstout.command`, for example in `~/Library/Games/Whitemane/`, and run `chmod +x Stormstout.command`. Double-clicking it in Finder starts the game.
+```bash
+WINE=/Applications/WoWSilicon.app/Contents/Resources/Wine
+cd "$HOME/Library/Games/Whitemane/whitemane-18414"
+DYLD_FALLBACK_LIBRARY_PATH="$WINE/lib/external" WINEPREFIX="$HOME/WoWSilicon" \
+  "$WINE/bin/wine" Wow-64-rebuffed.exe
+```
+
+`DYLD_FALLBACK_LIBRARY_PATH` points Wine at the GnuTLS and FreeType libraries WoWSilicon ships, which its Play button would otherwise set. Without it, Wine can't open HTTPS connections or load TrueType fonts.
+
+The login screen comes up with Rebuffed loaded. Graphics go through Wine's OpenGL renderer, and the client picks Direct3D 9 on its own. Wine's messages stay in the terminal, which helps if something goes wrong.
+
+### 4. Make a double-click shortcut
+
+Once it works, save this as `Stormstout.command`, for example in `~/Library/Games/Whitemane/`, and run `chmod +x Stormstout.command`. Double-clicking it in Finder starts the game in the background, so you can close the Terminal window it opens.
 
 ```bash
 #!/bin/bash
@@ -63,10 +76,6 @@ cd "$HOME/Library/Games/Whitemane/whitemane-18414" || exit 1
 DYLD_FALLBACK_LIBRARY_PATH="$WINE/lib/external" WINEPREFIX="$HOME/WoWSilicon" \
   nohup "$WINE/bin/wine" Wow-64-rebuffed.exe >/dev/null 2>&1 &
 ```
-
-`DYLD_FALLBACK_LIBRARY_PATH` points Wine at the GnuTLS and FreeType libraries WoWSilicon ships, which its Play button would otherwise set. Without it, Wine can't open HTTPS connections or load TrueType fonts.
-
-The login screen comes up with Rebuffed loaded. Graphics go through Wine's OpenGL renderer, and the client picks Direct3D 9 on its own.
 
 ## WOWSILICON OR CROSSOVER?
 
