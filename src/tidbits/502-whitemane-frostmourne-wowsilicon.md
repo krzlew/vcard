@@ -5,11 +5,13 @@ extensionText: "502: WOWSILICON FROSTMOURNE SETUP"
 title: Running Whitemane Frostmourne WotLK on Apple Silicon via WoWSilicon
 number: 502
 date: 2026-09-19
-updated: 2026-11-14
+updated: 2026-12-18
 summary: Whitemane's macOS client for the new Frostmourne Rebuffed WotLK server just downloads the Windows binary - here's running that binary through WoWSilicon (Wine + Metal translation) instead.
 permalink: /tidbits/whitemane-frostmourne-wowsilicon/
 ---
 Whitemane's newsletter announced [Frostmourne](https://frostmourne.whitemane.gg/en), a remastered/rebuffed WotLK private server, with a dedicated macOS client. That macOS client turns out to just download the Windows binary - so on Apple Silicon it still needs a Windows-compatibility layer underneath. [WoWSilicon](https://wowsilicon.github.io/) ([GitHub](https://github.com/chambefc/wowsilicon)) handles that via Wine plus Metal translation.
+
+If you play Stormstout (Mists of Pandaria), the setup is different and lives in [its own tidbit](/tidbits/whitemane-stormstout-wowsilicon/).
 
 *Guide originally shared by danysahne8012 on the Whitemane Discord `#support` channel; updated here with the config that actually worked for me.*
 
