@@ -64,7 +64,7 @@ DYLD_FALLBACK_LIBRARY_PATH="$WINE/lib/external" WINEPREFIX="$HOME/WoWSilicon" WI
 
 `WINEMSYNC=1` turns on msync, which lets Wine's threads wait for each other through macOS's own Mach semaphores instead of asking the Wine server every time. WoWSilicon's Wine supports it, but the Play button doesn't enable it. It helps most in crowded places, where the CPU is the limit.
 
-The login screen comes up with Rebuffed loaded. Graphics go through Wine's OpenGL renderer, and the client picks Direct3D 9 on its own. Wine's messages stay in the terminal, which helps if something goes wrong.
+The game starts with Rebuffed loaded. Graphics go through Wine's OpenGL renderer, and the client picks Direct3D 9 on its own. Wine's messages stay in the terminal, which helps if something goes wrong.
 
 ### 4. Make a double-click shortcut
 
@@ -118,10 +118,8 @@ If you want to try D3DMetal in CrossOver:
 
 ## TROUBLESHOOTING
 
-- **Account name** - log in with your Whitemane account name, without an `@domain` part.
-- **Battle.net Error #104** - the client reached Whitemane's server, which doesn't know the account (`LOGIN_UNKNOWN_ACCOUNT` in `Logs/connection.log`). The setup works, check the account name and password.
 - **Extra files in the game folder** - trying a WoWSilicon profile leaves 32-bit tools behind (`d3d9.dll`, `mods/`, `libDllLdr.dll`, `dlls.txt`, `dxvk.conf`, `mtld3d.conf`, `DivxDecoder.dll.bak`), and CrossOver's DXVK writes `.dxvk-cache` and `_d3d11.log` files next to the exe. The game ignores them. Delete them so the folder matches what the Whitemane launcher installed.
 - **Frame rate stuck at 30** - the client drops to 30 FPS while its window isn't focused (`maxFPSBk` in `Config.wtf`). Click into the game before you judge performance.
-- **Disconnected back to the login screen** - if `Logs/wine.log` shows no errors at that moment, it's the server, not the setup. It happened to me on launch day.
+- **Disconnected back to the login screen** - if `Logs/wine.log` shows no errors at that moment, it's the server, not the setup.
 - **Checking what's going on** - the client logs to `Logs/` in the game folder: `connection.log` for each login step, `gx.log` for the graphics API (`D3d11AdapterInfer(): D3D11 - RET: 1` means Direct3D 11 is available), `rebuffed.log` for Rebuffed itself. Wine's own messages land in `Logs/wine.log` when you start the game with the shortcut. Add `WINEDEBUG=fps` to print the frame rate there, or `WINEDEBUG=+loaddll` to confirm `rebuffed.dll` loads. Two errors at startup, about `winebth` (Bluetooth) and Kerberos, are harmless.
 - **"Server is running with WINEMSYNC but this process is not"** - every Wine program in a prefix must agree on msync. Stormstout and Frostmourne share the `~/WoWSilicon` prefix, and WoWSilicon's Play button starts Frostmourne without msync, so don't run both at once. Close one fully before starting the other.
