@@ -115,6 +115,10 @@ a.pager-link:hover, a.pager-link:focus-visible { text-decoration: underline; out
 .two-col ul { break-inside: avoid; }
 .post-body pre:not(.post-meta) { width: fit-content; max-width: 100%; background: #0a0a0a; border: 1px solid var(--blue); color: var(--green); padding: 12px 16px; margin: 12px 0; overflow-x: auto; font-family: inherit; }
 .post-body :not(pre) > code { background: #0a0a0a; color: var(--green); padding: 0 4px; }
+.post-body .notice { border: 2px solid var(--yellow); background: rgba(255, 255, 0, 0.08); padding: 12px 16px; margin: 0 0 12px; }
+.post-body .notice p { margin: 0.4em 0; }
+.post-body .notice strong { color: var(--yellow); font-weight: normal; }
+.post-body .notice-sub { font-size: 0.85em; opacity: 0.85; margin: 0 0 1.5em; }
 .post-nav { margin-top: 30px; color: var(--yellow); }
 .project-card { border: 2px solid var(--green); padding: 14px 18px; margin: 0 0 22px; }
 .project-head { display: flex; gap: 10px; font-size: 1.15em; }

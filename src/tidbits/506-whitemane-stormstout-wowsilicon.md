@@ -7,8 +7,13 @@ number: 506
 date: 2026-12-18
 summary: Whitemane's answer for Stormstout on a Mac is "use CrossOver". The free WoWSilicon can't run the 64-bit Mists of Pandaria client from its Play button, but its bundled Wine can - here's how.
 permalink: /tidbits/whitemane-stormstout-wowsilicon/
-updated: 2026-12-19
+updated: 2026-12-27
 ---
+<div class="notice">
+<p><strong>UPDATE:</strong> Since 27 Dec 2026, the Whitemane launcher starts Stormstout, Maelstrom, Frostmourne and Frostmourne Legacy straight from the Play button on Apple silicon Macs. No CrossOver or WoWSilicon needed. Requires macOS 15 or later.</p>
+</div>
+<p class="notice-sub">The guide below stays up for Apple silicon players whose private server doesn't ship a Mac client.</p>
+
 Whitemane's Stormstout server runs Mists of Pandaria 5.4.8, and for Mac players the launcher says: use "a Windows compatibility environment, such as CrossOver". CrossOver is a paid app. The free [WoWSilicon](https://wowsilicon.github.io/) runs the same client just as fast, if you skip its Play button and start its Wine yourself.
 
 <div class="project-shots half">
