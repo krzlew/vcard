@@ -119,6 +119,7 @@ a.pager-link:hover, a.pager-link:focus-visible { text-decoration: underline; out
 .post-body .notice p { margin: 0.4em 0; }
 .post-body .notice strong { color: var(--yellow); font-weight: normal; }
 .post-body .notice-sub { font-size: 0.85em; opacity: 0.85; margin: 0 0 1.5em; }
+.post-body hr { border: 0; border-top: 1px solid var(--blue); margin: 1.5em 0; }
 .post-nav { margin-top: 30px; color: var(--yellow); }
 .project-card { border: 2px solid var(--green); padding: 14px 18px; margin: 0 0 22px; }
 .project-head { display: flex; gap: 10px; font-size: 1.15em; }
